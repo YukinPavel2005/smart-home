@@ -1,0 +1,85 @@
+package com.smarthome.service;
+
+import com.smarthome.dto.ModeRequest;
+import com.smarthome.dto.ModeResponse;
+import com.smarthome.entity.Device;
+import com.smarthome.entity.Mode;
+import com.smarthome.entity.Room;
+import com.smarthome.exception.NotFoundException;
+import com.smarthome.repository.DeviceRepository;
+import com.smarthome.repository.ModeRepository;
+import com.smarthome.repository.RoomRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ModeService {
+
+    private final ModeRepository modeRepository;
+    private final DeviceRepository deviceRepository;
+    private final RoomRepository roomRepository;
+
+    @Transactional(readOnly = true)
+    public List<ModeResponse> findAll() {
+        return modeRepository.findAll(Sort.by("id")).stream().map(ModeResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ModeResponse findById(Long id) {
+        return ModeResponse.from(getMode(id));
+    }
+
+    @Transactional
+    public ModeResponse create(ModeRequest request) {
+        Mode mode = new Mode();
+        mode.setType(request.type());
+        mode.setDevices(loadDevices(request.deviceIds()));
+        modeRepository.save(mode);
+        log.info("Created mode id={} type={}", mode.getId(), mode.getType());
+        return ModeResponse.from(mode);
+    }
+
+    @Transactional
+    public ModeResponse update(Long id, ModeRequest request) {
+        Mode mode = getMode(id);
+        mode.setType(request.type());
+        mode.setDevices(loadDevices(request.deviceIds()));
+        log.info("Updated mode id={}", id);
+        return ModeResponse.from(mode);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Mode mode = getMode(id);
+        for (Room room : roomRepository.findByModeId(id)) {
+            room.setMode(null);
+        }
+        modeRepository.delete(mode);
+        log.info("Deleted mode id={}", id);
+    }
+
+    public Mode getMode(Long id) {
+        return modeRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("режим", id));
+    }
+
+    private List<Device> loadDevices(List<Long> ids) {
+        List<Device> devices = new ArrayList<>();
+        if (ids == null) {
+            return devices;
+        }
+        for (Long deviceId : ids) {
+            devices.add(deviceRepository.findById(deviceId)
+                    .orElseThrow(() -> new NotFoundException("устройство", deviceId)));
+        }
+        return devices;
+    }
+}
