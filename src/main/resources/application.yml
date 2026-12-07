@@ -13,6 +13,17 @@ spring:
       ddl-auto: update
     open-in-view: false
 
+app:
+  jwt:
+    # в реальном проекте секрет задаётся через переменную окружения
+    secret: ${JWT_SECRET:FHls6RhZBhxyTdJa9Urtp6EaL1JKuJtKpcGB76doNYrRzrWnGChRYfNw15iNxk5M}
+    access-ttl: 15m
+    refresh-ttl: 7d
+  cookie:
+    secure: false
+  cors:
+    allowed-origins: http://localhost:5173
+
 logging:
   level:
     com.smarthome: DEBUG
