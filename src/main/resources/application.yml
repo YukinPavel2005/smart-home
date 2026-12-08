@@ -25,5 +25,12 @@ app:
     allowed-origins: http://localhost:5173
 
 logging:
+  file:
+    name: logs/smart-home.log
   level:
+    root: INFO
     com.smarthome: DEBUG
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
