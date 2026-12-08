@@ -29,6 +29,7 @@ public class ModeService {
     private final ModeRepository modeRepository;
     private final DeviceRepository deviceRepository;
     private final RoomRepository roomRepository;
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public List<ModeResponse> findAll() {
@@ -87,6 +88,7 @@ public class ModeService {
         Mode mode = getMode(id);
         mode.setSettings(toSettings(targets));
         log.info("Settings of mode {} changed: {}", mode.getType(), targets);
+        notificationService.send("MODE_SETTINGS", "Изменены настройки режима " + mode.getType());
         return ModeResponse.from(mode);
     }
 
