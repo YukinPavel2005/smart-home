@@ -2,6 +2,7 @@ package com.smarthome.controller;
 
 import com.smarthome.dto.RoomRequest;
 import com.smarthome.dto.RoomResponse;
+import com.smarthome.dto.RoomStatusResponse;
 import com.smarthome.service.RoomService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/rooms")
+@RequestMapping("/api/room")
 @RequiredArgsConstructor
 public class RoomController {
 
@@ -22,6 +23,12 @@ public class RoomController {
     @PreAuthorize("hasAuthority('ROOM:READ')")
     public List<RoomResponse> getAll() {
         return roomService.findAll();
+    }
+
+    @GetMapping("/status")
+    @PreAuthorize("hasAuthority('ROOM:READ')")
+    public RoomStatusResponse status(@RequestParam Long roomId) {
+        return roomService.status(roomId);
     }
 
     @GetMapping("/{id}")

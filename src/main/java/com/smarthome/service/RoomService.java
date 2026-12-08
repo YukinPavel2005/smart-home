@@ -1,10 +1,14 @@
 package com.smarthome.service;
 
+import com.smarthome.dto.DeviceStatus;
 import com.smarthome.dto.RoomRequest;
 import com.smarthome.dto.RoomResponse;
+import com.smarthome.dto.RoomStatusResponse;
 import com.smarthome.entity.Device;
+import com.smarthome.entity.DeviceReading;
 import com.smarthome.entity.Room;
 import com.smarthome.exception.NotFoundException;
+import com.smarthome.repository.DeviceReadingRepository;
 import com.smarthome.repository.ModeRepository;
 import com.smarthome.repository.RoomRepository;
 import com.smarthome.repository.UserRepository;
@@ -14,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -24,6 +29,7 @@ public class RoomService {
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final ModeRepository modeRepository;
+    private final DeviceReadingRepository readingRepository;
 
     @Transactional(readOnly = true)
     public List<RoomResponse> findAll() {
@@ -60,6 +66,34 @@ public class RoomService {
         }
         roomRepository.delete(room);
         log.info("Deleted room id={}", id);
+    }
+
+    // GET /api/room/status - последнее состояние всех устройств комнаты
+    @Transactional(readOnly = true)
+    public RoomStatusResponse status(Long roomId) {
+        Room room = getRoom(roomId);
+        List<DeviceStatus> devices = new ArrayList<>();
+        int active = 0;
+        double totalPower = 0;
+        for (Device device : room.getDevices()) {
+            DeviceReading last = readingRepository.findFirstByDeviceIdOrderByCreatedAtDesc(device.getId()).orElse(null);
+            double power = 0;
+            if (device.isActive()) {
+                active++;
+                if (last != null && last.getPower() != null) {
+                    power = last.getPower();
+                } else if (device.getPower() != null) {
+                    power = device.getPower();
+                }
+            }
+            totalPower += power;
+            devices.add(new DeviceStatus(device.getId(), device.getTitle(), device.getType(), device.isActive(),
+                    power, last != null ? last.getCreatedAt() : null));
+        }
+        log.debug("Status of room {}: {} of {} devices active", roomId, active, devices.size());
+        return new RoomStatusResponse(room.getId(), room.getLocation(),
+                room.getMode() != null ? room.getMode().getType() : null,
+                active, devices.size(), totalPower, devices);
     }
 
     public Room getRoom(Long id) {
