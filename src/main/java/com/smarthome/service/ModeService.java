@@ -30,6 +30,7 @@ public class ModeService {
     private final DeviceRepository deviceRepository;
     private final RoomRepository roomRepository;
     private final NotificationService notificationService;
+    private final ModeApplyService modeApplyService;
 
     @Transactional(readOnly = true)
     public List<ModeResponse> findAll() {
@@ -82,13 +83,17 @@ public class ModeService {
         log.info("Deleted mode id={}", id);
     }
 
-    // PUT /api/mode/{id}/settings - какой тип устройства на какой уровень
+    // PUT /api/mode/{id}/settings - новые настройки и сразу применяем их в комнатах, где режим включён
     @Transactional
     public ModeResponse updateSettings(Long id, List<DeviceTargetDTO> targets) {
         Mode mode = getMode(id);
         mode.setSettings(toSettings(targets));
         log.info("Settings of mode {} changed: {}", mode.getType(), targets);
         notificationService.send("MODE_SETTINGS", "Изменены настройки режима " + mode.getType());
+        // если режим уже включён в комнатах, сразу применяем новые настройки
+        for (Room room : roomRepository.findByModeId(id)) {
+            modeApplyService.apply(room, mode);
+        }
         return ModeResponse.from(mode);
     }
 

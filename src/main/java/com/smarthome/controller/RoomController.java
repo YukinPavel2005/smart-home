@@ -50,6 +50,12 @@ public class RoomController {
         return roomService.update(id, request);
     }
 
+    @PutMapping("/{id}/mode/{modeId}")
+    @PreAuthorize("hasAuthority('ROOM:WRITE')")
+    public RoomResponse setMode(@PathVariable Long id, @PathVariable Long modeId) {
+        return roomService.setMode(id, modeId);
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ROOM:DELETE')")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -6,6 +6,7 @@ import com.smarthome.dto.RoomResponse;
 import com.smarthome.dto.RoomStatusResponse;
 import com.smarthome.entity.Device;
 import com.smarthome.entity.DeviceReading;
+import com.smarthome.entity.Mode;
 import com.smarthome.entity.Room;
 import com.smarthome.exception.NotFoundException;
 import com.smarthome.repository.DeviceReadingRepository;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -30,6 +32,7 @@ public class RoomService {
     private final UserRepository userRepository;
     private final ModeRepository modeRepository;
     private final DeviceReadingRepository readingRepository;
+    private final ModeApplyService modeApplyService;
 
     @Transactional(readOnly = true)
     public List<RoomResponse> findAll() {
@@ -53,8 +56,22 @@ public class RoomService {
     @Transactional
     public RoomResponse update(Long id, RoomRequest request) {
         Room room = getRoom(id);
+        Long oldModeId = room.getMode() != null ? room.getMode().getId() : null;
         fill(room, request);
+        if (room.getMode() != null && !Objects.equals(oldModeId, room.getMode().getId())) {
+            modeApplyService.apply(room, room.getMode());
+        }
         log.info("Updated room id={}", id);
+        return RoomResponse.from(room);
+    }
+
+    @Transactional
+    public RoomResponse setMode(Long roomId, Long modeId) {
+        Room room = getRoom(roomId);
+        Mode mode = modeRepository.findById(modeId)
+                .orElseThrow(() -> new NotFoundException("режим", modeId));
+        room.setMode(mode);
+        modeApplyService.apply(room, mode);
         return RoomResponse.from(room);
     }
 
