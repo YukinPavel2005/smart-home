@@ -1,5 +1,6 @@
 package com.smarthome.dto;
 
+import com.smarthome.validation.StrongPassword;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -11,7 +12,7 @@ public record RegisterRequest(
         String username,
 
         @NotBlank(message = "Пароль обязателен")
-        @Size(min = 6, message = "Пароль не короче 6 символов")
+        @StrongPassword
         String password
 ) {
 }
