@@ -1,10 +1,13 @@
 package com.smarthome.service;
 
+import com.smarthome.dto.DeviceTargetDTO;
 import com.smarthome.dto.ModeRequest;
 import com.smarthome.dto.ModeResponse;
 import com.smarthome.entity.Device;
 import com.smarthome.entity.Mode;
+import com.smarthome.entity.ModeSetting;
 import com.smarthome.entity.Room;
+import com.smarthome.exception.AlreadyExistsException;
 import com.smarthome.exception.NotFoundException;
 import com.smarthome.repository.DeviceRepository;
 import com.smarthome.repository.ModeRepository;
@@ -39,9 +42,13 @@ public class ModeService {
 
     @Transactional
     public ModeResponse create(ModeRequest request) {
+        if (modeRepository.existsByType(request.type())) {
+            throw new AlreadyExistsException("Режим " + request.type() + " уже есть");
+        }
         Mode mode = new Mode();
         mode.setType(request.type());
         mode.setDevices(loadDevices(request.deviceIds()));
+        mode.setSettings(toSettings(request.settings()));
         modeRepository.save(mode);
         log.info("Created mode id={} type={}", mode.getId(), mode.getType());
         return ModeResponse.from(mode);
@@ -49,9 +56,17 @@ public class ModeService {
 
     @Transactional
     public ModeResponse update(Long id, ModeRequest request) {
+        modeRepository.findByType(request.type())
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> {
+                    throw new AlreadyExistsException("Режим " + request.type() + " уже есть");
+                });
         Mode mode = getMode(id);
         mode.setType(request.type());
         mode.setDevices(loadDevices(request.deviceIds()));
+        if (request.settings() != null) {
+            mode.setSettings(toSettings(request.settings()));
+        }
         log.info("Updated mode id={}", id);
         return ModeResponse.from(mode);
     }
@@ -64,6 +79,15 @@ public class ModeService {
         }
         modeRepository.delete(mode);
         log.info("Deleted mode id={}", id);
+    }
+
+    // PUT /api/mode/{id}/settings - какой тип устройства на какой уровень
+    @Transactional
+    public ModeResponse updateSettings(Long id, List<DeviceTargetDTO> targets) {
+        Mode mode = getMode(id);
+        mode.setSettings(toSettings(targets));
+        log.info("Settings of mode {} changed: {}", mode.getType(), targets);
+        return ModeResponse.from(mode);
     }
 
     public Mode getMode(Long id) {
@@ -81,5 +105,15 @@ public class ModeService {
                     .orElseThrow(() -> new NotFoundException("устройство", deviceId)));
         }
         return devices;
+    }
+
+    private List<ModeSetting> toSettings(List<DeviceTargetDTO> targets) {
+        List<ModeSetting> settings = new ArrayList<>();
+        if (targets != null) {
+            for (DeviceTargetDTO target : targets) {
+                settings.add(new ModeSetting(target.getDeviceType(), target.getValue()));
+            }
+        }
+        return settings;
     }
 }

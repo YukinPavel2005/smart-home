@@ -1,9 +1,12 @@
 package com.smarthome.controller;
 
+import com.smarthome.dto.DeviceTargetDTO;
 import com.smarthome.dto.ModeRequest;
 import com.smarthome.dto.ModeResponse;
 import com.smarthome.service.ModeService;
+import com.smarthome.validation.UniqueDeviceTypes;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/modes")
+@RequestMapping("/api/mode")
 @RequiredArgsConstructor
 public class ModeController {
 
@@ -41,6 +44,14 @@ public class ModeController {
     @PreAuthorize("hasAuthority('MODE:WRITE')")
     public ModeResponse update(@PathVariable Long id, @Valid @RequestBody ModeRequest request) {
         return modeService.update(id, request);
+    }
+
+    @PutMapping("/{id}/settings")
+    @PreAuthorize("hasAuthority('MODE:WRITE')")
+    public ModeResponse updateSettings(@PathVariable Long id,
+                                       @RequestBody @NotEmpty(message = "Список настроек пустой")
+                                       @UniqueDeviceTypes List<@Valid DeviceTargetDTO> settings) {
+        return modeService.updateSettings(id, settings);
     }
 
     @DeleteMapping("/{id}")

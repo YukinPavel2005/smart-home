@@ -28,4 +28,8 @@ public class Mode {
             joinColumns = @JoinColumn(name = "mode_id"),
             inverseJoinColumns = @JoinColumn(name = "device_id"))
     private List<Device> devices = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(name = "mode_settings", joinColumns = @JoinColumn(name = "mode_id"))
+    private List<ModeSetting> settings = new ArrayList<>();
 }
