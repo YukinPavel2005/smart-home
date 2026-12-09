@@ -19,6 +19,7 @@ public class ModeApplyService {
 
     private final ReadingService readingService;
     private final NotificationService notificationService;
+    private final AutomationService automationService;
 
     @Transactional
     public int apply(Room room, Mode mode) {
@@ -43,6 +44,7 @@ public class ModeApplyService {
         log.info("Mode {} applied to room {}, changed {} devices", mode.getType(), room.getId(), changed);
         notificationService.send("MODE_APPLIED",
                 "В комнате «" + room.getLocation() + "» включён режим " + mode.getType() + ", изменено устройств: " + changed);
+        automationService.checkPowerLimit(room);
         return changed;
     }
 }

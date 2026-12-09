@@ -30,6 +30,7 @@ public class DeviceService {
     private final DeviceReadingRepository readingRepository;
     private final ReadingService readingService;
     private final NotificationService notificationService;
+    private final AutomationService automationService;
 
     @Transactional(readOnly = true)
     public List<DeviceResponse> findAll(Long roomId) {
@@ -61,6 +62,7 @@ public class DeviceService {
         if (wasActive != device.isActive()) {
             readingService.record(device, nominal(device));
             notifyState(device);
+            checkLimit(device);
         }
         log.info("Updated device id={}", id);
         return DeviceResponse.from(device);
@@ -78,6 +80,7 @@ public class DeviceService {
         if (wasActive != device.isActive()) {
             notifyState(device);
         }
+        checkLimit(device);
         return DeviceResponse.from(device);
     }
 
@@ -102,6 +105,11 @@ public class DeviceService {
         notificationService.send("DEVICE_STATE", "Устройство «" + device.getTitle() + "» " + state);
     }
 
+    private void checkLimit(Device device) {
+        if (device.getRoom() != null) {
+            automationService.checkPowerLimit(device.getRoom());
+        }
+    }
 
     private double nominal(Device device) {
         return device.getPower() != null ? device.getPower() : 0;
