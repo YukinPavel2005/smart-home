@@ -5,7 +5,7 @@ spring:
   application:
     name: smart-home
   datasource:
-    url: jdbc:postgresql://localhost:5432/smart_home
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/smart_home}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
   jpa:
@@ -26,6 +26,9 @@ app:
     secure: false
   cors:
     allowed-origins: http://localhost:5173
+  # демо-данные для показа: комнаты, устройства, режимы и история за неделю
+  demo-data: true
+  # автоматический режим: правила по данным с устройств
   automation:
     # сколько минут устройство может работать, потом выключится само
     auto-off-minutes:
