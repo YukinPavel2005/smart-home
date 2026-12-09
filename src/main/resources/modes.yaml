@@ -1,0 +1,24 @@
+# режимы по умолчанию, загружаются при первом запуске
+# значение - уровень устройства в процентах: 0 выключить, 100 на полную
+modes:
+  - type: dinner
+    settings:
+      light: 40
+      speakers: 25
+      kettle: 0
+      coffee_machine: 0
+      microwave: 0
+
+  - type: morning
+    settings:
+      light: 80
+      coffee_machine: 100
+      kettle: 100
+      speakers: 15
+
+  - type: study
+    settings:
+      light: 100
+      speakers: 0
+      kettle: 0
+      microwave: 0

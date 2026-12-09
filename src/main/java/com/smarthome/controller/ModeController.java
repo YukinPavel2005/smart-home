@@ -1,17 +1,22 @@
 package com.smarthome.controller;
 
 import com.smarthome.dto.DeviceTargetDTO;
+import com.smarthome.dto.ModeImportResult;
 import com.smarthome.dto.ModeRequest;
 import com.smarthome.dto.ModeResponse;
+import com.smarthome.exception.FileImportException;
 import com.smarthome.service.ModeService;
 import com.smarthome.validation.UniqueDeviceTypes;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 // режимы: CRUD, настройки и загрузка из yaml
@@ -35,8 +40,8 @@ public class ModeController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('MODE:WRITE')")
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('MODE:WRITE')")
     public ModeResponse create(@Valid @RequestBody ModeRequest request) {
         return modeService.create(request);
     }
@@ -57,9 +62,27 @@ public class ModeController {
         return modeService.updateSettings(id, settings);
     }
 
+    // загрузка режимов из yaml: новые добавляются, существующие обновляются
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAuthority('MODE:WRITE')")
+    public ModeImportResult importYaml(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new FileImportException("Файл пустой");
+        }
+        String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
+        if (!name.endsWith(".yaml") && !name.endsWith(".yml")) {
+            throw new FileImportException("Нужен файл .yaml или .yml");
+        }
+        try {
+            return modeService.importYaml(file.getInputStream());
+        } catch (IOException e) {
+            throw new FileImportException("Не удалось прочитать файл", e);
+        }
+    }
+
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('MODE:DELETE')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('MODE:DELETE')")
     public void delete(@PathVariable Long id) {
         modeService.delete(id);
     }
