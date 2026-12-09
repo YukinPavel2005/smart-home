@@ -23,7 +23,22 @@ app:
     secure: false
   cors:
     allowed-origins: http://localhost:5173
+  automation:
+    # сколько минут устройство может работать, потом выключится само
+    auto-off-minutes:
+      KETTLE: 5
+      MICROWAVE: 10
+      COFFEE_MACHINE: 15
+    # лимит мощности на комнату, Вт
+    room-power-limit: 4000
 
 logging:
+  file:
+    name: logs/smart-home.log
   level:
+    root: INFO
     com.smarthome: DEBUG
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7

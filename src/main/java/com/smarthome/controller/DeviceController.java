@@ -1,5 +1,6 @@
 package com.smarthome.controller;
 
+import com.smarthome.dto.DeviceDataRequest;
 import com.smarthome.dto.DeviceRequest;
 import com.smarthome.dto.DeviceResponse;
 import com.smarthome.service.DeviceService;
@@ -35,6 +36,12 @@ public class DeviceController {
     @ResponseStatus(HttpStatus.CREATED)
     public DeviceResponse create(@Valid @RequestBody DeviceRequest request) {
         return deviceService.create(request);
+    }
+
+    @PostMapping("/{id}/data")
+    @PreAuthorize("hasAuthority('DEVICE:WRITE')")
+    public DeviceResponse receiveData(@PathVariable Long id, @Valid @RequestBody DeviceDataRequest data) {
+        return deviceService.receiveData(id, data);
     }
 
     @PutMapping("/{id}")
