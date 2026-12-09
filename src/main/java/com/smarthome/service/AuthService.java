@@ -16,6 +16,7 @@ import com.smarthome.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -134,6 +135,13 @@ public class AuthService {
         return jwtService.getAccessTtl();
     }
 
+    // каждую ночь в 3:00 удаляем просроченные и отозванные refresh-токены
+    @Scheduled(cron = "0 0 3 * * *")
+    @Transactional
+    public void cleanOldTokens() {
+        int deleted = refreshTokenRepository.deleteOld(Instant.now());
+        log.info("Removed {} old refresh tokens", deleted);
+    }
 
     // refresh это просто 32 случайных байта, в базу пишем только его хэш
     private Tokens issueTokens(User user) {

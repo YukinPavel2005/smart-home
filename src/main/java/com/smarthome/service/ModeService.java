@@ -17,6 +17,7 @@ import com.smarthome.entity.Room;
 import com.smarthome.exception.AlreadyExistsException;
 import com.smarthome.exception.FileImportException;
 import com.smarthome.exception.NotFoundException;
+import com.smarthome.repository.ScheduleRepository;
 import com.smarthome.repository.DeviceRepository;
 import com.smarthome.repository.ModeRepository;
 import com.smarthome.repository.RoomRepository;
@@ -38,6 +39,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ModeService {
 
+    private final ScheduleRepository scheduleRepository;
     private final ModeRepository modeRepository;
     private final DeviceRepository deviceRepository;
     private final RoomRepository roomRepository;
@@ -90,6 +92,7 @@ public class ModeService {
     @Transactional
     public void delete(Long id) {
         Mode mode = getMode(id);
+        scheduleRepository.deleteAll(scheduleRepository.findByModeId(id));
         for (Room room : roomRepository.findByModeId(id)) {
             room.setMode(null);
         }
