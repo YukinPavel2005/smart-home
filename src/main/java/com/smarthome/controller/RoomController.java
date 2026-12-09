@@ -1,19 +1,24 @@
 package com.smarthome.controller;
 
+import com.smarthome.dto.EnergyResponse;
 import com.smarthome.dto.RoomRequest;
 import com.smarthome.dto.RoomResponse;
 import com.smarthome.dto.RoomStatusResponse;
+import com.smarthome.exception.BadRequestException;
 import com.smarthome.service.ChartService;
+import com.smarthome.service.ReportService;
 import com.smarthome.service.RoomService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 // комнаты: CRUD, статус устройств, включение режима, график и расход энергии
@@ -25,6 +30,7 @@ public class RoomController {
 
     private final RoomService roomService;
     private final ChartService chartService;
+    private final ReportService reportService;
 
     @GetMapping
     @PreAuthorize("hasAuthority('ROOM:READ')")
@@ -72,6 +78,20 @@ public class RoomController {
                         @RequestParam(defaultValue = "24") @Min(value = 1, message = "Минимум 1 час")
                         @Max(value = 720, message = "Максимум 720 часов (30 дней)") int hours) {
         return chartService.roomChart(id, hours);
+    }
+
+    // сколько энергии потратила комната за период и сколько это стоит
+    @GetMapping("/{id}/energy")
+    @PreAuthorize("hasAuthority('ROOM:READ')")
+    public EnergyResponse energy(@PathVariable Long id,
+                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        LocalDate start = from != null ? from : LocalDate.now();
+        LocalDate end = to != null ? to : start;
+        if (start.isAfter(end)) {
+            throw new BadRequestException("Дата начала позже даты конца");
+        }
+        return reportService.roomEnergy(id, start.atStartOfDay(), end.plusDays(1).atStartOfDay());
     }
 
     @DeleteMapping("/{id}")

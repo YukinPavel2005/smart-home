@@ -34,6 +34,9 @@ app:
       COFFEE_MACHINE: 15
     # лимит мощности на комнату, Вт
     room-power-limit: 4000
+  energy:
+    # тариф за электроэнергию, руб. за кВт·ч
+    price: 6.5
 
 logging:
   file:
