@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// режимы: CRUD, настройки и загрузка из yaml
 @RestController
 @RequestMapping("/api/mode")
 @RequiredArgsConstructor
@@ -46,6 +47,8 @@ public class ModeController {
         return modeService.update(id, request);
     }
 
+    // по заданию: PUT /api/mode/{id}/settings, в теле список DeviceTargetDTO
+    // @UniqueDeviceTypes это моя валидация: один тип устройства можно указать только раз
     @PutMapping("/{id}/settings")
     @PreAuthorize("hasAuthority('MODE:WRITE')")
     public ModeResponse updateSettings(@PathVariable Long id,

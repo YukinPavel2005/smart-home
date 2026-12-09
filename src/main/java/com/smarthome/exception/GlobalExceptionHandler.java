@@ -27,6 +27,8 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+// все ошибки ловятся здесь и превращаются в JSON: статус, сообщение и время
+// клиент получает понятный текст, а не стектрейс
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -61,6 +63,7 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.FORBIDDEN, "Недостаточно прав");
     }
 
+    // ошибки валидации @Valid: собираем по каждому полю, что с ним не так
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -133,6 +136,7 @@ public class GlobalExceptionHandler {
         log.debug("SSE client disconnected");
     }
 
+    // всё, что не поймали выше: пишем в лог и отдаём 500
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleOther(Exception e) {
         log.error("Unexpected error", e);

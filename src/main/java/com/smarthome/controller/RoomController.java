@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// комнаты: CRUD, статус устройств, включение режима, график и расход энергии
+// @PreAuthorize у каждого метода: если у пользователя нет нужного права, будет 403
 @RestController
 @RequestMapping("/api/room")
 @RequiredArgsConstructor
@@ -25,6 +27,7 @@ public class RoomController {
         return roomService.findAll();
     }
 
+    // по заданию: GET /api/room/status?roomId=1, последнее состояние устройств комнаты
     @GetMapping("/status")
     @PreAuthorize("hasAuthority('ROOM:READ')")
     public RoomStatusResponse status(@RequestParam Long roomId) {
@@ -50,6 +53,7 @@ public class RoomController {
         return roomService.update(id, request);
     }
 
+    // включить режим в комнате, устройства сразу получают уровни из настроек режима
     @PutMapping("/{id}/mode/{modeId}")
     @PreAuthorize("hasAuthority('ROOM:WRITE')")
     public RoomResponse setMode(@PathVariable Long id, @PathVariable Long modeId) {

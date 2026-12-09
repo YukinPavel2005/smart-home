@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 
+// логика режимов: CRUD, настройки и импорт из yaml
 @Slf4j
 @Service
 @RequiredArgsConstructor

@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// показания устройств: CRUD и запись нового показания
 @Slf4j
 @Service
 @RequiredArgsConstructor

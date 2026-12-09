@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// устройства: CRUD, данные с устройств и график
 @RestController
 @RequestMapping("/api/devices")
 @RequiredArgsConstructor
@@ -31,6 +32,7 @@ public class DeviceController {
         return deviceService.findById(id);
     }
 
+    // по заданию POST /api/devices: устройство присылает свои данные (тип, мощность, состояние) и добавляется в систему
     @PostMapping
     @PreAuthorize("hasAuthority('DEVICE:WRITE')")
     @ResponseStatus(HttpStatus.CREATED)
@@ -38,6 +40,7 @@ public class DeviceController {
         return deviceService.create(request);
     }
 
+    // текущие данные от уже добавленного устройства: включено ли и какая мощность
     @PostMapping("/{id}/data")
     @PreAuthorize("hasAuthority('DEVICE:WRITE')")
     public DeviceResponse receiveData(@PathVariable Long id, @Valid @RequestBody DeviceDataRequest data) {

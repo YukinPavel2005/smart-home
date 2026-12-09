@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// право вида ROOM:READ, именно такие строки проверяет @PreAuthorize в контроллерах
 @Entity
 @Table(name = "permissions", uniqueConstraints = @UniqueConstraint(columnNames = {"permission", "operation"}))
 @Getter

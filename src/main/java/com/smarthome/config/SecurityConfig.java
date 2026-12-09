@@ -24,6 +24,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.io.IOException;
 import java.util.List;
 
+// настройки Spring Security
+// сессий нет (STATELESS), пользователя узнаём по JWT из cookie в JwtAuthFilter
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor
@@ -38,13 +40,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+                // csrf выключен: форм нет, cookie с SameSite=Lax, запросы только с разрешённого адреса (CORS)
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(f -> f.disable())
                 .httpBasic(b -> b.disable())
                 .authorizeHttpRequests(auth -> auth
+                // не вошёл: 401, вошёл, но нет права: 403, ответ в том же JSON, что и остальные ошибки
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
+                        // без входа доступны только вход, регистрация, обновление токена и выход
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/refresh",
                                 "/api/auth/logout").permitAll()
                         .anyRequest().authenticated())
@@ -57,11 +62,13 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // пароли храним в виде хэша BCrypt
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // CORS: разрешаем запросы с cookie только с адреса из app.cors.allowed-origins
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

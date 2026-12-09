@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+// CRUD ролей, у роли есть список прав
 @RestController
 @RequestMapping("/api/roles")
 @RequiredArgsConstructor

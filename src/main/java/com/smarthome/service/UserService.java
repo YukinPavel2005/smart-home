@@ -23,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+// CRUD пользователей, пароль перед сохранением шифруем BCrypt
 @Slf4j
 @Service
 @RequiredArgsConstructor

@@ -36,6 +36,7 @@ public class AutomationService {
     private final ReadingService readingService;
     private final NotificationService notificationService;
 
+    // раз в 30 секунд проверяем всё сразу
     @Scheduled(fixedDelay = 30000, initialDelay = 30000)
     @Transactional
     public void checkAll() {

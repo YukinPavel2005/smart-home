@@ -8,6 +8,7 @@ import lombok.Setter;
 import java.util.HashSet;
 import java.util.Set;
 
+// роль (ADMIN, MANAGER, USER) это просто набор прав
 @Entity
 @Table(name = "roles")
 @Getter

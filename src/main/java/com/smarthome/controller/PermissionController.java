@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+// CRUD прав, право это пара ресурс + операция (ROOM + READ)
 @RestController
 @RequestMapping("/api/permissions")
 @RequiredArgsConstructor

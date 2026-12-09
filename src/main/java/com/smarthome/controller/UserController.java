@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+// CRUD пользователей, доступно только админу (права USER:...)
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
@@ -39,6 +40,7 @@ public class UserController {
                                Authentication authentication) {
         return userService.update(id, request, authentication.getName());
     }
+    // удалить самого себя нельзя, иначе можно остаться без админа
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('USER:DELETE')")

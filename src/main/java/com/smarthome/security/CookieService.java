@@ -8,13 +8,17 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 
+// ставим, читаем и стираем cookie с токенами
+// HttpOnly: из JavaScript в браузере токен прочитать нельзя
 @Component
 public class CookieService {
 
     public static final String ACCESS_COOKIE = "access_token";
     public static final String REFRESH_COOKIE = "refresh_token";
+    // refresh-cookie браузер отправляет только на /api/auth/..., на остальные запросы она не уходит
     private static final String REFRESH_PATH = "/api/auth";
 
+    // secure=true нужен для https, локально работаем по http, поэтому в yml стоит false
     private final boolean secure;
 
     public CookieService(@Value("${app.cookie.secure}") boolean secure) {

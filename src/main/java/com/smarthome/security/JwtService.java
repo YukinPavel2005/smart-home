@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.util.Date;
 import java.util.List;
 
+// создаёт и проверяет access-токен (JWT), подпись HMAC-SHA ключом из application.yml
 @Service
 public class JwtService {
 
@@ -26,6 +27,7 @@ public class JwtService {
         this.accessTtl = accessTtl;
     }
 
+    // в токен кладём логин, id и права, поэтому на каждом запросе в базу за ними не ходим
     public String generateAccessToken(User user, List<String> authorities) {
         Date now = new Date();
         return Jwts.builder()

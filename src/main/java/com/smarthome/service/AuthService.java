@@ -31,6 +31,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 
+// регистрация, вход и всё про токены
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -68,6 +69,7 @@ public class AuthService {
         return UserResponse.from(user);
     }
 
+    // на неверный логин и неверный пароль одно сообщение, чтобы нельзя было подбирать логины
     @Transactional
     public Tokens login(LoginRequest request) {
         User user = userRepository.findByUsername(request.username())
@@ -114,6 +116,7 @@ public class AuthService {
         });
     }
 
+    // все права пользователя из всех его ролей, без повторов
     public List<String> authoritiesOf(User user) {
         return user.getRoles().stream()
                 .flatMap(role -> role.getPermissions().stream())
@@ -132,6 +135,7 @@ public class AuthService {
     }
 
 
+    // refresh это просто 32 случайных байта, в базу пишем только его хэш
     private Tokens issueTokens(User user) {
         String access = jwtService.generateAccessToken(user, authoritiesOf(user));
 
@@ -147,6 +151,7 @@ public class AuthService {
         return new Tokens(access, refresh, user);
     }
 
+    // SHA-256 от refresh-токена
     private String hash(String value) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

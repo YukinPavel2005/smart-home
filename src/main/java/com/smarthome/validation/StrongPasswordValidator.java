@@ -3,6 +3,7 @@ package com.smarthome.validation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
+// проверка для @StrongPassword: от 8 символов, есть хотя бы одна буква и одна цифра
 public class StrongPasswordValidator implements ConstraintValidator<StrongPassword, String> {
 
     @Override

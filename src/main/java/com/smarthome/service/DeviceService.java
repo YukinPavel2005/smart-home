@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+// логика устройств: при каждом изменении пишем показание, шлём уведомление и проверяем лимит мощности
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -105,6 +106,7 @@ public class DeviceService {
         notificationService.send("DEVICE_STATE", "Устройство «" + device.getTitle() + "» " + state);
     }
 
+    // если в комнате теперь слишком большая мощность, автоматика что-нибудь выключит
     private void checkLimit(Device device) {
         if (device.getRoom() != null) {
             automationService.checkPowerLimit(device.getRoom());

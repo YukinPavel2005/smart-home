@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.EnumMap;
 import java.util.Map;
 
+// настройки автоматики из application.yml, раздел app.automation
 @Getter
 @Setter
 @Component

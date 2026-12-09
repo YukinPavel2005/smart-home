@@ -8,6 +8,7 @@ import lombok.Setter;
 import java.util.HashSet;
 import java.util.Set;
 
+// пользователь системы
 @Entity
 @Table(name = "users")
 @Getter
@@ -22,11 +23,14 @@ public class User {
     @Column(nullable = false, unique = true, length = 50)
     private String username;
 
+    // здесь хэш BCrypt, сам пароль нигде не хранится
     @Column(nullable = false)
     private String password;
 
+    // заблокированный пользователь не может войти и обновить токены
     private boolean enabled = true;
 
+    // EAGER, потому что роли нужны сразу при входе: из них берутся права для токена
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),

@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+// CRUD показаний устройств, права те же, что у устройств
 @RestController
 @RequestMapping("/api/readings")
 @RequiredArgsConstructor

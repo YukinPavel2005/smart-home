@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
+// уведомления: /stream держит соединение открытым и присылает события (SSE)
 @RestController
 @RequestMapping("/api/notifications")
 @RequiredArgsConstructor
@@ -20,6 +21,7 @@ public class NotificationController {
     public SseEmitter stream() {
         return notificationService.subscribe();
     }
+    // последние события списком, если ленту открыли не сразу
     @GetMapping
     public List<NotificationDto> last() {
         return notificationService.getLast();

@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+// устройство в комнате: свет, кофемашина, колонки, чайник, микроволновка
 @Entity
 @Table(name = "devices")
 @Getter
@@ -27,8 +28,11 @@ public class Device {
     @Column(nullable = false)
     private DeviceType type;
 
+    // мощность в ваттах, когда устройство работает на 100%
     private Double power;
 
+    // в задании поле называется isActive, у меня active,
+    // тогда Lombok делает обычный геттер isActive(), а в базе колонка is_active
     @Column(name = "is_active")
     private boolean active;
 }

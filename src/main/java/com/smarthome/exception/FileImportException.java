@@ -1,5 +1,6 @@
 package com.smarthome.exception;
 
+// ошибка при чтении yaml-файла с режимами, обработчик вернёт 400
 public class FileImportException extends RuntimeException {
 
     public FileImportException(String message) {

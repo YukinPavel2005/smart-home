@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+// Spring Data сам строит запрос по названию метода, SQL писать не нужно
 public interface DeviceReadingRepository extends JpaRepository<DeviceReading, Long> {
 
     List<DeviceReading> findByDeviceIdOrderByCreatedAtDesc(Long deviceId);

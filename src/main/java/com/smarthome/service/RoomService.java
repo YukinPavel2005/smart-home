@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+// логика комнат: CRUD, включение режима и статус устройств
 @Slf4j
 @Service
 @RequiredArgsConstructor
