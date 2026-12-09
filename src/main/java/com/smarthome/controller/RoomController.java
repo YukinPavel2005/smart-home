@@ -3,10 +3,14 @@ package com.smarthome.controller;
 import com.smarthome.dto.RoomRequest;
 import com.smarthome.dto.RoomResponse;
 import com.smarthome.dto.RoomStatusResponse;
+import com.smarthome.service.ChartService;
 import com.smarthome.service.RoomService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +24,7 @@ import java.util.List;
 public class RoomController {
 
     private final RoomService roomService;
+    private final ChartService chartService;
 
     @GetMapping
     @PreAuthorize("hasAuthority('ROOM:READ')")
@@ -41,8 +46,8 @@ public class RoomController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('ROOM:WRITE')")
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('ROOM:WRITE')")
     public RoomResponse create(@Valid @RequestBody RoomRequest request) {
         return roomService.create(request);
     }
@@ -60,9 +65,18 @@ public class RoomController {
         return roomService.setMode(id, modeId);
     }
 
+    // график мощности всех устройств комнаты, картинка PNG
+    @GetMapping(value = "/{id}/chart", produces = MediaType.IMAGE_PNG_VALUE)
+    @PreAuthorize("hasAuthority('ROOM:READ')")
+    public byte[] chart(@PathVariable Long id,
+                        @RequestParam(defaultValue = "24") @Min(value = 1, message = "Минимум 1 час")
+                        @Max(value = 720, message = "Максимум 720 часов (30 дней)") int hours) {
+        return chartService.roomChart(id, hours);
+    }
+
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROOM:DELETE')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('ROOM:DELETE')")
     public void delete(@PathVariable Long id) {
         roomService.delete(id);
     }
