@@ -9,6 +9,7 @@ import com.smarthome.entity.DeviceReading;
 import com.smarthome.entity.Mode;
 import com.smarthome.entity.Room;
 import com.smarthome.exception.NotFoundException;
+import com.smarthome.repository.ScheduleRepository;
 import com.smarthome.repository.DeviceReadingRepository;
 import com.smarthome.repository.ModeRepository;
 import com.smarthome.repository.RoomRepository;
@@ -29,6 +30,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class RoomService {
 
+    private final ScheduleRepository scheduleRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final ModeRepository modeRepository;
@@ -79,6 +81,7 @@ public class RoomService {
     @Transactional
     public void delete(Long id) {
         Room room = getRoom(id);
+        scheduleRepository.deleteAll(scheduleRepository.findByRoomId(id));
         for (Device device : room.getDevices()) {
             device.setRoom(null);
         }
