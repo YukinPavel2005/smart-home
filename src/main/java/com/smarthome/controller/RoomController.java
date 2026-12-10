@@ -8,6 +8,8 @@ import com.smarthome.exception.BadRequestException;
 import com.smarthome.service.ChartService;
 import com.smarthome.service.ReportService;
 import com.smarthome.service.RoomService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -23,6 +25,7 @@ import java.util.List;
 
 // комнаты: CRUD, статус устройств, включение режима, график и расход энергии
 // @PreAuthorize у каждого метода: если у пользователя нет нужного права, будет 403
+@Tag(name = "Комнаты", description = "Комнаты, их устройства и текущий режим")
 @RestController
 @RequestMapping("/api/room")
 @RequiredArgsConstructor
@@ -32,6 +35,7 @@ public class RoomController {
     private final ChartService chartService;
     private final ReportService reportService;
 
+    @Operation(summary = "Все комнаты")
     @GetMapping
     @PreAuthorize("hasAuthority('ROOM:READ')")
     public List<RoomResponse> getAll() {
@@ -39,18 +43,21 @@ public class RoomController {
     }
 
     // по заданию: GET /api/room/status?roomId=1, последнее состояние устройств комнаты
+    @Operation(summary = "Последнее состояние устройств в комнате")
     @GetMapping("/status")
     @PreAuthorize("hasAuthority('ROOM:READ')")
     public RoomStatusResponse status(@RequestParam Long roomId) {
         return roomService.status(roomId);
     }
 
+    @Operation(summary = "Комната по id")
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('ROOM:READ')")
     public RoomResponse getById(@PathVariable Long id) {
         return roomService.findById(id);
     }
 
+    @Operation(summary = "Создать комнату")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('ROOM:WRITE')")
@@ -58,6 +65,7 @@ public class RoomController {
         return roomService.create(request);
     }
 
+    @Operation(summary = "Изменить комнату")
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ROOM:WRITE')")
     public RoomResponse update(@PathVariable Long id, @Valid @RequestBody RoomRequest request) {
@@ -65,6 +73,7 @@ public class RoomController {
     }
 
     // включить режим в комнате, устройства сразу получают уровни из настроек режима
+    @Operation(summary = "Включить режим в комнате")
     @PutMapping("/{id}/mode/{modeId}")
     @PreAuthorize("hasAuthority('ROOM:WRITE')")
     public RoomResponse setMode(@PathVariable Long id, @PathVariable Long modeId) {
@@ -72,6 +81,7 @@ public class RoomController {
     }
 
     // график мощности всех устройств комнаты, картинка PNG
+    @Operation(summary = "График мощности всех устройств комнаты (PNG)")
     @GetMapping(value = "/{id}/chart", produces = MediaType.IMAGE_PNG_VALUE)
     @PreAuthorize("hasAuthority('ROOM:READ')")
     public byte[] chart(@PathVariable Long id,
@@ -81,6 +91,7 @@ public class RoomController {
     }
 
     // сколько энергии потратила комната за период и сколько это стоит
+    @Operation(summary = "Энергия и её стоимость за период, по умолчанию за сегодня")
     @GetMapping("/{id}/energy")
     @PreAuthorize("hasAuthority('ROOM:READ')")
     public EnergyResponse energy(@PathVariable Long id,
@@ -94,6 +105,7 @@ public class RoomController {
         return reportService.roomEnergy(id, start.atStartOfDay(), end.plusDays(1).atStartOfDay());
     }
 
+    @Operation(summary = "Удалить комнату")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('ROOM:DELETE')")

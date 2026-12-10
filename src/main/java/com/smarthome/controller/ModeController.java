@@ -7,6 +7,8 @@ import com.smarthome.dto.ModeResponse;
 import com.smarthome.exception.FileImportException;
 import com.smarthome.service.ModeService;
 import com.smarthome.validation.UniqueDeviceTypes;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import java.io.IOException;
 import java.util.List;
 
 // режимы: CRUD, настройки и загрузка из yaml
+@Tag(name = "Режимы", description = "Ужин, утро, учёба: настройки устройств для каждого режима")
 @RestController
 @RequestMapping("/api/mode")
 @RequiredArgsConstructor
@@ -27,18 +30,21 @@ public class ModeController {
 
     private final ModeService modeService;
 
+    @Operation(summary = "Все режимы")
     @GetMapping
     @PreAuthorize("hasAuthority('MODE:READ')")
     public List<ModeResponse> getAll() {
         return modeService.findAll();
     }
 
+    @Operation(summary = "Режим по id")
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('MODE:READ')")
     public ModeResponse getById(@PathVariable Long id) {
         return modeService.findById(id);
     }
 
+    @Operation(summary = "Создать режим")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('MODE:WRITE')")
@@ -46,6 +52,7 @@ public class ModeController {
         return modeService.create(request);
     }
 
+    @Operation(summary = "Изменить режим")
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('MODE:WRITE')")
     public ModeResponse update(@PathVariable Long id, @Valid @RequestBody ModeRequest request) {
@@ -54,6 +61,8 @@ public class ModeController {
 
     // по заданию: PUT /api/mode/{id}/settings, в теле список DeviceTargetDTO
     // @UniqueDeviceTypes это моя валидация: один тип устройства можно указать только раз
+    @Operation(summary = "Изменить настройки режима",
+            description = "Список DeviceTargetDTO: тип устройства и уровень 0-100. Сразу применяется в комнатах с этим режимом")
     @PutMapping("/{id}/settings")
     @PreAuthorize("hasAuthority('MODE:WRITE')")
     public ModeResponse updateSettings(@PathVariable Long id,
@@ -63,6 +72,7 @@ public class ModeController {
     }
 
     // загрузка режимов из yaml: новые добавляются, существующие обновляются
+    @Operation(summary = "Добавить и обновить режимы из yaml-файла")
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('MODE:WRITE')")
     public ModeImportResult importYaml(@RequestParam("file") MultipartFile file) {
@@ -80,6 +90,7 @@ public class ModeController {
         }
     }
 
+    @Operation(summary = "Удалить режим")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('MODE:DELETE')")

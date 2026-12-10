@@ -2,6 +2,9 @@ package com.smarthome.controller;
 
 import com.smarthome.exception.BadRequestException;
 import com.smarthome.service.ReportService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
@@ -20,6 +23,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 // отчёты по устройствам и комнатам за период, файл xlsx или csv (параметр format)
+@Tag(name = "Отчёты", description = "Выгрузка отчётов в Excel (xlsx) или CSV")
 @RestController
 @RequestMapping("/api/reports")
 @RequiredArgsConstructor
@@ -31,16 +35,21 @@ public class ReportController {
 
     private final ReportService reportService;
 
+    @Operation(summary = "Отчёт по устройствам: потребление за период")
     @GetMapping("/devices")
     public ResponseEntity<byte[]> devices(
+            @Parameter(description = "Начало периода, по умолчанию неделю назад")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "Конец периода включительно, по умолчанию сегодня")
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @Parameter(description = "xlsx или csv")
             @RequestParam(defaultValue = "xlsx") String format) {
         LocalDateTime[] period = period(from, to);
         String fmt = checkFormat(format);
         return file(reportService.devicesReport(period[0], period[1], fmt), "devices", fmt);
     }
 
+    @Operation(summary = "Отчёт по комнатам: устройства, режим и потребление за период")
     @GetMapping("/rooms")
     public ResponseEntity<byte[]> rooms(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
