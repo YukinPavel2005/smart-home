@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:smart_home;MODE=PostgreSQL;NON_KEYWORDS=DAY,VALUE,USER
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+app:
+  scheduling: false
+
+logging:
+  file:
+    name:
+  level:
+    com.smarthome: INFO
