@@ -1,0 +1,103 @@
+classDiagram
+    direction LR
+
+    class User {
+        Long id
+        String username
+        String password
+        boolean enabled
+        Set~Role~ roles
+    }
+    class Role {
+        Long id
+        String title
+        Set~Permission~ permissions
+    }
+    class Permission {
+        Long id
+        String permission
+        String operation
+        getAuthority() String
+    }
+    class RefreshToken {
+        Long id
+        User user
+        String tokenHash
+        Instant expiresAt
+        boolean revoked
+    }
+    class Room {
+        Long id
+        User manager
+        List~Device~ devices
+        String location
+        Mode mode
+    }
+    class Device {
+        Long id
+        String title
+        Room room
+        DeviceType type
+        Double power
+        boolean active
+    }
+    class Mode {
+        Long id
+        ModeType type
+        List~Device~ devices
+        List~ModeSetting~ settings
+    }
+    class ModeSetting {
+        DeviceType deviceType
+        Double value
+    }
+    class DeviceReading {
+        Long id
+        Device device
+        Double power
+        boolean active
+        LocalDateTime createdAt
+    }
+    class Schedule {
+        Long id
+        Room room
+        Mode mode
+        LocalTime time
+        Set~DayOfWeek~ days
+        boolean enabled
+        LocalDate lastRun
+    }
+    class DeviceTargetDTO {
+        DeviceType deviceType
+        Double value
+    }
+    class DeviceType {
+        <<enumeration>>
+        LIGHT
+        COFFEE_MACHINE
+        SPEAKERS
+        KETTLE
+        MICROWAVE
+    }
+    class ModeType {
+        <<enumeration>>
+        DINNER
+        MORNING
+        STUDY
+    }
+
+    User "*" --> "*" Role
+    Role "*" --> "*" Permission
+    RefreshToken "*" --> "1" User
+    Room "*" --> "0..1" User : manager
+    Room "1" o-- "*" Device
+    Room "*" --> "0..1" Mode
+    Mode "*" --> "*" Device
+    Mode "1" *-- "*" ModeSetting
+    DeviceReading "*" --> "1" Device
+    Schedule "*" --> "1" Room
+    Schedule "*" --> "1" Mode
+    Device --> DeviceType
+    Mode --> ModeType
+    ModeSetting --> DeviceType
+    DeviceTargetDTO ..> ModeSetting : PUT settings

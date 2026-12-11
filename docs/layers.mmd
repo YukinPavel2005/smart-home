@@ -1,0 +1,45 @@
+classDiagram
+    direction TB
+    class RoomController
+    class DeviceController
+    class ModeController
+    class AuthController
+    class ReportController
+    class NotificationController
+    class ScheduleController
+    class RoomService
+    class DeviceService
+    class ModeService
+    class ModeApplyService
+    class AuthService
+    class ReportService
+    class ChartService
+    class NotificationService
+    class ScheduleService
+    class AutomationService
+    class ReadingService
+    class JwtService
+    class JwtAuthFilter
+
+    RoomController --> RoomService
+    RoomController --> ChartService
+    DeviceController --> DeviceService
+    DeviceController --> ChartService
+    ModeController --> ModeService
+    AuthController --> AuthService
+    ReportController --> ReportService
+    NotificationController --> NotificationService
+    ScheduleController --> ScheduleService
+    RoomController --> ReportService
+    ScheduleService --> ModeApplyService
+    ModeApplyService --> AutomationService
+    DeviceService --> AutomationService
+    AutomationService --> NotificationService
+    RoomService --> ModeApplyService
+    ModeService --> ModeApplyService
+    ModeApplyService --> ReadingService
+    ModeApplyService --> NotificationService
+    DeviceService --> ReadingService
+    DeviceService --> NotificationService
+    AuthService --> JwtService
+    JwtAuthFilter --> JwtService
